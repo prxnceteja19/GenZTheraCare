@@ -1,0 +1,55 @@
+{% extends 'base.html' %}
+
+{% block title %}Profile - GenZTheraCare{% endblock %}
+
+{% block content %}
+<div class="container py-5 mt-5">
+    <div class="row">
+        <div class="col-lg-4 mb-4">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body text-center py-4">
+                    <div class="avatar-circle mx-auto mb-3">
+                        <i class="fas fa-user text-white"></i>
+                    </div>
+                    <h4 class="fw-bold">{{ student.get_full_name|default:student.username }}</h4>
+                    <p class="text-muted">@{{ student.username }}</p>
+                    <a href="{% url 'edit_profile' %}" class="btn btn-outline-purple">
+                        <i class="fas fa-edit me-1"></i> Edit Profile
+                    </a>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-8">
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-body">
+                    <h5 class="fw-bold mb-4">Profile Information</h5>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="text-muted small">Email</label>
+                            <p class="mb-0">{{ student.email|default:"Not set" }}</p>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="text-muted small">University</label>
+                            <p class="mb-0">{{ student.university|default:"Not set" }}</p>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="text-muted small">Year of Study</label>
+                            <p class="mb-0">{% if student.year_of_study %}{{ student.get_year_of_study_display }}{% else %}Not set{% endif %}</p>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="text-muted small">Member Since</label>
+                            <p class="mb-0">{{ student.date_joined|date:"F d, Y" }}</p>
+                        </div>
+                    </div>
+                    {% if student.bio %}
+                    <div class="mt-3">
+                        <label class="text-muted small">Bio</label>
+                        <p class="mb-0">{{ student.bio }}</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,168 @@
+{% extends 'base.html' %}
+
+{% block title %}Mood Tracker - GenZTheraCare{% endblock %}
+
+{% block content %}
+<div class="container py-5 mt-5">
+    <div class="row">
+        <div class="col-lg-8">
+            <h2 class="fw-bold mb-4">How are you feeling today?</h2>
+            
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-body">
+                    <form method="post" action="{% url 'log_mood' %}">
+                        {% csrf_token %}
+                        
+                        <div class="mood-options mb-4">
+                            <div class="row g-3">
+                                <div class="col-6 col-md-3">
+                                    <label class="mood-card {% if form.mood.value == 'happy' %}selected{% endif %}">
+                                        <input type="radio" name="mood" value="happy" required>
+                                        <div class="mood-emoji">😊</div>
+                                        <div class="mood-label">Happy</div>
+                                    </label>
+                                </div>
+                                <div class="col-6 col-md-3">
+                                    <label class="mood-card {% if form.mood.value == 'neutral' %}selected{% endif %}">
+                                        <input type="radio" name="mood" value="neutral">
+                                        <div class="mood-emoji">😐</div>
+                                        <div class="mood-label">Neutral</div>
+                                    </label>
+                                </div>
+                                <div class="col-6 col-md-3">
+                                    <label class="mood-card {% if form.mood.value == 'sad' %}selected{% endif %}">
+                                        <input type="radio" name="mood" value="sad">
+                                        <div class="mood-emoji">😢</div>
+                                        <div class="mood-label">Sad</div>
+                                    </label>
+                                </div>
+                                <div class="col-6 col-md-3">
+                                    <label class="mood-card {% if form.mood.value == 'anxious' %}selected{% endif %}">
+                                        <input type="radio" name="mood" value="anxious">
+                                        <div class="mood-emoji">😰</div>
+                                        <div class="mood-label">Anxious</div>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">What's on your mind? (Optional)</label>
+                            <textarea name="notes" class="form-control" rows="3" placeholder="Share your thoughts..."></textarea>
+                        </div>
+                        
+                        <button type="submit" class="btn btn-purple">
+                            <i class="fas fa-check me-1"></i> Log Mood
+                        </button>
+                    </form>
+                </div>
+            </div>
+            
+            <h4 class="fw-bold mb-3">Recent Moods</h4>
+            {% if entries %}
+            <div class="card border-0 shadow-sm">
+                <div class="card-body">
+                    {% for entry in entries %}
+                    <div class="d-flex align-items-center py-3 border-bottom {% if not forloop.last %}border-light{% endif %}">
+                        <div class="me-3 fs-4">{{ entry.mood_emoji }}</div>
+                        <div class="flex-grow-1">
+                            <div class="fw-bold">{{ entry.get_mood_display }}</div>
+                            {% if entry.notes %}
+                            <div class="text-muted small">{{ entry.notes }}</div>
+                            {% endif %}
+                        </div>
+                        <div class="text-muted small">{{ entry.created_at|date:"M d, g:i a" }}</div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% else %}
+            <div class="text-center py-5">
+                <i class="fas fa-smile text-muted display-4 mb-3"></i>
+                <p class="text-muted">No mood entries yet. Log your first mood above!</p>
+            </div>
+            {% endif %}
+        </div>
+        
+        <div class="col-lg-4">
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-body">
+                    <h5 class="fw-bold mb-3">Mood Distribution</h5>
+                    <div class="mood-chart-container">
+                        <canvas id="moodChart"></canvas>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="card border-0 shadow-sm">
+                <div class="card-body">
+                    <h5 class="fw-bold mb-3">Quick Actions</h5>
+                    <div class="d-grid gap-2">
+                        <a href="{% url 'chatbot' %}" class="btn btn-outline-purple">
+                            <i class="fas fa-robot me-2"></i> Talk to AI
+                        </a>
+                        <a href="{% url 'emergency_support' %}" class="btn btn-outline-danger">
+                            <i class="fas fa-exclamation-triangle me-2"></i> Need Help?
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<style>
+.mood-chart-container {
+    height: 250px;
+    position: relative;
+}
+</style>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const ctx = document.getElementById('moodChart');
+    if (ctx) {
+        // Destroy existing chart if it exists
+        if (ctx.chart) {
+            ctx.chart.destroy();
+        }
+
+        const moodData = {
+            labels: ['😊 Happy', '😐 Neutral', '😢 Sad', '😰 Anxious'],
+            datasets: [{
+                data: [
+                    {{ happy|default:0 }},
+                    {{ neutral|default:0 }},
+                    {{ sad|default:0 }},
+                    {{ anxious|default:0 }}
+                ],
+                backgroundColor: ['#22c55e', '#3b82f6', '#ef4444', '#facc15'],
+                borderWidth: 0,
+                hoverOffset: 4
+            }]
+        };
+
+        ctx.chart = new Chart(ctx, {
+            type: 'doughnut',
+            data: moodData,
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                cutout: '60%',
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: {
+                            padding: 15,
+                            usePointStyle: true,
+                            pointStyle: 'circle'
+                        }
+                    }
+                }
+            }
+        });
+    }
+});
+</script>
+{% endblock %}

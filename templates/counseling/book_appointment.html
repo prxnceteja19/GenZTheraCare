@@ -1,0 +1,104 @@
+{% extends 'base.html' %}
+
+{% block title %}Book Appointment - GenZTheraCare{% endblock %}
+
+{% block content %}
+<div class="container py-5 mt-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-white py-4">
+                    <h4 class="fw-bold mb-0">
+                        <i class="fas fa-calendar-plus text-purple me-2"></i>
+                        Book an Appointment
+                    </h4>
+                    {% if counselor %}
+                    <p class="text-muted mb-0 mt-2">Booking session with <strong>{{ counselor.name }}</strong></p>
+                    {% endif %}
+                </div>
+                <div class="card-body">
+                    <form method="post">
+                        {% csrf_token %}
+                        
+                        {% if form.errors %}
+                        <div class="alert alert-danger">
+                            {% for field in form %}
+                                {% for error in field.errors %}
+                                <p class="mb-0">{{ error }}</p>
+                                {% endfor %}
+                            {% endfor %}
+                            {% for error in form.non_field_errors %}
+                            <p class="mb-0">{{ error }}</p>
+                            {% endfor %}
+                        </div>
+                        {% endif %}
+                        
+                        <div class="mb-4">
+                            <h6 class="fw-bold mb-3">Your Information</h6>
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <label class="form-label">Your Name</label>
+                                    <input type="text" class="form-control" value="{{ user.get_full_name|default:user.username }}" readonly>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label">Email</label>
+                                    <input type="email" class="form-control" value="{{ user.email }}" readonly>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-4">
+                            <h6 class="fw-bold mb-3">Appointment Details</h6>
+                            
+                            <div class="mb-3">
+                                <label class="form-label">Select Counselor</label>
+                                {{ form.counselor }}
+                                {% if form.counselor.errors %}
+                                <div class="text-danger small">{{ form.counselor.errors }}</div>
+                                {% endif %}
+                            </div>
+                            
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <label class="form-label">Preferred Date</label>
+                                    {{ form.date }}
+                                    {% if form.date.errors %}
+                                    <div class="text-danger small">{{ form.date.errors }}</div>
+                                    {% endif %}
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label">Preferred Time</label>
+                                    {{ form.time }}
+                                    {% if form.time.errors %}
+                                    <div class="text-danger small">{{ form.time.errors }}</div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            
+                            <div class="mb-3 mt-3">
+                                <label class="form-label">Session Duration (minutes)</label>
+                                {{ form.duration }}
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label class="form-label">What would you like to discuss?</label>
+                                {{ form.reason }}
+                                {% if form.reason.errors %}
+                                <div class="text-danger small">{{ form.reason.errors }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-purple">
+                                <i class="fas fa-check me-2"></i>Confirm Booking
+                            </button>
+                            <a href="{% url 'counselor_list' %}" class="btn btn-outline-secondary">Cancel</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

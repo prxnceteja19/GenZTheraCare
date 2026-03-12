@@ -1,0 +1,332 @@
+{% extends 'base.html' %}
+
+{% block title %}AI Chat - GenZTheraCare{% endblock %}
+
+{% block content %}
+<div class="container py-5 mt-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="chat-container-modern" data-aos="zoom-in">
+                <!-- Chat Header -->
+                <div class="chat-header">
+                    <div class="chat-avatar">
+                        <i class="fas fa-robot"></i>
+                    </div>
+                    <div>
+                        <h5 class="fw-bold mb-0 text-white">GenZThera AI</h5>
+                        <small class="text-white-50">Always here to listen</small>
+                    </div>
+                    <div class="ms-auto d-flex gap-2">
+                        {% if textblob_available %}
+                        <span class="badge bg-white bg-opacity-25"><i class="fas fa-brain me-1"></i>AI</span>
+                        {% endif %}
+                        <button class="btn btn-sm btn-outline-light" onclick="clearChat()">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Messages -->
+                <div class="chat-messages" id="chatContainer">
+                    <!-- Welcome Message -->
+                    <div class="chat-message bot">
+                        <div class="message-avatar">
+                            <i class="fas fa-robot"></i>
+                        </div>
+                        <div class="message-bubble">
+                            <p class="mb-0">Hi there! 👋 I'm here to support you. How are you feeling today?</p>
+                        </div>
+                    </div>
+                    
+                    {% for msg in messages %}
+                    <div class="chat-message {% if msg.is_bot %}bot{% else %}user{% endif %}">
+                        {% if msg.is_bot %}
+                        <div class="message-avatar">
+                            <i class="fas fa-robot"></i>
+                        </div>
+                        {% endif %}
+                        <div class="message-bubble">
+                            <p class="mb-0">{{ msg.message }}</p>
+                        </div>
+                    </div>
+                    {% endfor %}
+                    
+                    <!-- Typing Indicator -->
+                    <div id="typingIndicator" class="chat-message bot" style="display: none;">
+                        <div class="message-avatar">
+                            <i class="fas fa-robot"></i>
+                        </div>
+                        <div class="typing-indicator">
+                            <span></span>
+                            <span></span>
+                            <span></span>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Input -->
+                <div class="chat-input">
+                    <input type="text" id="messageInput" class="form-control" placeholder="Type your message..." autocomplete="off">
+                    <button type="button" class="btn-send" onclick="sendMessage()">
+                        <i class="fas fa-paper-plane"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.chat-container-modern {
+    background: white;
+    border-radius: 24px;
+    overflow: hidden;
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+    height: 650px;
+    display: flex;
+    flex-direction: column;
+}
+
+.chat-header {
+    background: linear-gradient(135deg, #6366f1, #8b5cf6, #ec4899);
+    padding: 1.25rem 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.chat-avatar {
+    width: 48px;
+    height: 48px;
+    background: white;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #6366f1;
+    font-size: 1.5rem;
+}
+
+.chat-messages {
+    flex: 1;
+    overflow-y: auto;
+    padding: 1.5rem;
+    background: linear-gradient(180deg, #f8fafc 0%, #f1f5f9 100%);
+}
+
+.chat-message {
+    display: flex;
+    gap: 0.75rem;
+    margin-bottom: 1rem;
+    animation: messageIn 0.3s ease forwards;
+}
+
+@keyframes messageIn {
+    from {
+        opacity: 0;
+        transform: translateY(15px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.chat-message.user {
+    flex-direction: row-reverse;
+}
+
+.message-avatar {
+    width: 36px;
+    height: 36px;
+    background: linear-gradient(135deg, #6366f1, #8b5cf6);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 0.9rem;
+    flex-shrink: 0;
+}
+
+.message-bubble {
+    max-width: 70%;
+    padding: 1rem 1.25rem;
+    border-radius: 20px;
+    line-height: 1.5;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+}
+
+.chat-message.bot .message-bubble {
+    background: white;
+    border-bottom-left-radius: 4px;
+}
+
+.chat-message.user .message-bubble {
+    background: linear-gradient(135deg, #6366f1, #8b5cf6);
+    color: white;
+    border-bottom-right-radius: 4px;
+}
+
+.typing-indicator {
+    display: flex;
+    gap: 5px;
+    padding: 1rem 1.25rem;
+    background: white;
+    border-radius: 20px;
+    border-bottom-left-radius: 4px;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+    width: fit-content;
+}
+
+.typing-indicator span {
+    width: 8px;
+    height: 8px;
+    background: #6366f1;
+    border-radius: 50%;
+    animation: typing 1.4s infinite ease-in-out both;
+}
+
+.typing-indicator span:nth-child(1) { animation-delay: -0.32s; }
+.typing-indicator span:nth-child(2) { animation-delay: -0.16s; }
+.typing-indicator span:nth-child(3) { animation-delay: 0s; }
+
+@keyframes typing {
+    0%, 80%, 100% { transform: scale(0.6); opacity: 0.4; }
+    40% { transform: scale(1); opacity: 1; }
+}
+
+.chat-input {
+    padding: 1rem 1.5rem;
+    background: white;
+    border-top: 1px solid #e2e8f0;
+    display: flex;
+    gap: 0.75rem;
+}
+
+.chat-input input {
+    flex: 1;
+    padding: 0.875rem 1.25rem;
+    border: 2px solid #e2e8f0;
+    border-radius: 50px;
+    font-size: 1rem;
+    transition: all 0.3s ease;
+}
+
+.chat-input input:focus {
+    outline: none;
+    border-color: #6366f1;
+    box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.1);
+}
+
+.btn-send {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #6366f1, #8b5cf6);
+    border: none;
+    color: white;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.btn-send:hover {
+    transform: scale(1.05);
+    box-shadow: 0 10px 30px rgba(99, 102, 241, 0.4);
+}
+
+.btn-send:active {
+    transform: scale(0.95);
+}
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+const chatContainer = document.getElementById('chatContainer');
+const messageInput = document.getElementById('messageInput');
+const typingIndicator = document.getElementById('typingIndicator');
+
+function scrollToBottom() {
+    chatContainer.scrollTop = chatContainer.scrollHeight;
+}
+
+function showTyping() {
+    typingIndicator.style.display = 'flex';
+    scrollToBottom();
+}
+
+function hideTyping() {
+    typingIndicator.style.display = 'none';
+}
+
+function addMessage(message, isBot = true) {
+    const msgDiv = document.createElement('div');
+    msgDiv.className = `chat-message ${isBot ? 'bot' : 'user'}`;
+    
+    if (isBot) {
+        msgDiv.innerHTML = `
+            <div class="message-avatar">
+                <i class="fas fa-robot"></i>
+            </div>
+            <div class="message-bubble">
+                <p class="mb-0">${message}</p>
+            </div>
+        `;
+    } else {
+        msgDiv.innerHTML = `
+            <div class="message-bubble">
+                <p class="mb-0">${message}</p>
+            </div>
+        `;
+    }
+    
+    chatContainer.appendChild(msgDiv);
+    scrollToBottom();
+}
+
+async function sendMessage() {
+    const message = messageInput.value.trim();
+    if (!message) return;
+    
+    // Add user message
+    addMessage(message, false);
+    messageInput.value = '';
+    
+    // Show typing
+    showTyping();
+    
+    try {
+        const response = await fetch(`/chatbot/response/?message=${encodeURIComponent(message)}`);
+        const data = await response.json();
+        
+        // Hide typing and add response
+        hideTyping();
+        addMessage(data.reply, true);
+        
+    } catch (error) {
+        hideTyping();
+        console.error('Error:', error);
+    }
+}
+
+// Handle Enter key
+messageInput.addEventListener('keypress', (e) => {
+    if (e.key === 'Enter') {
+        sendMessage();
+    }
+});
+
+async function clearChat() {
+    if (confirm('Clear chat history?')) {
+        await fetch('{% url "clear_chat" %}');
+        location.reload();
+    }
+}
+
+scrollToBottom();
+</script>
+{% endblock %}

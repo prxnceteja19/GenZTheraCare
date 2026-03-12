@@ -1,0 +1,216 @@
+{% extends 'base.html' %}
+
+{% block title %}Our Counselors - GenZTheraCare{% endblock %}
+
+{% block content %}
+<div class="container py-5 mt-5">
+    <div class="text-center mb-5" data-aos="fade-up">
+        <span class="badge bg-primary-subtle text-primary px-3 py-2 mb-3">Professional Support</span>
+        <h1 class="fw-bold">Meet Our Counselors</h1>
+        <p class="lead text-muted">Licensed professionals ready to support your journey</p>
+    </div>
+    
+    <div class="row g-4 stagger">
+        {% for counselor in counselors %}
+        <div class="col-md-6 col-lg-4" data-aos="fade-up" data-aos-delay="{{ forloop.counter0 }}00">
+            <div class="counselor-card">
+                <div class="counselor-card-header">
+                    <div class="counselor-avatar">
+                        <i class="fas fa-user"></i>
+                    </div>
+                    {% if counselor.is_available %}
+                    <span class="availability-badge"><i class="fas fa-circle"></i> Available</span>
+                    {% else %}
+                    <span class="availability-badge" style="background: rgba(255,255,255,0.2); color: #ccc;"><i class="fas fa-circle"></i> Unavailable</span>
+                    {% endif %}
+                </div>
+                <div class="counselor-card-body">
+                    <h5 class="counselor-name">{{ counselor.name }}</h5>
+                    <span class="counselor-specialization">{{ counselor.get_specialization_display }}</span>
+                    
+                    <div class="d-flex align-items-center gap-2 mb-3" style="color: var(--text-light); font-size: 0.875rem;">
+                        <i class="fas fa-briefcase"></i> {{ counselor.experience_years }} years experience
+                    </div>
+                    
+                    {% if counselor.bio %}
+                    <p class="counselor-bio">{{ counselor.bio|truncatewords:25 }}</p>
+                    {% endif %}
+                    
+                    {% if counselor.availability %}
+                    <div class="counselor-availability">
+                        <i class="fas fa-clock"></i> {{ counselor.availability }}
+                    </div>
+                    {% endif %}
+                </div>
+                <div class="counselor-card-footer">
+                    <a href="{% url 'book_appointment_with' counselor.id %}" class="btn btn-gradient w-100">
+                        <i class="fas fa-calendar-plus me-2"></i>Book Session
+                    </a>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-12 text-center py-5" data-aos="fade-up">
+            <div class="mb-4">
+                <i class="fas fa-user-md" style="font-size: 4rem; color: var(--text-light);"></i>
+            </div>
+            <h4>No Counselors Available</h4>
+            <p class="text-muted">Please check back later for available counseling sessions.</p>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<style>
+.counselor-card {
+    background: white;
+    border-radius: 24px;
+    overflow: hidden;
+    transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+    border: 1px solid rgba(0, 0, 0, 0.05);
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+}
+
+.counselor-card:hover {
+    transform: translateY(-12px);
+    box-shadow: 0 25px 50px -12px rgba(99, 102, 241, 0.25);
+}
+
+.counselor-card-header {
+    background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 50%, #ec4899 100%);
+    padding: 2.5rem 1.5rem 1.5rem;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+}
+
+.counselor-card-header::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background: radial-gradient(circle, rgba(255,255,255,0.15) 0%, transparent 70%);
+    animation: shimmer 4s infinite linear;
+}
+
+@keyframes shimmer {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+.counselor-avatar {
+    width: 100px;
+    height: 100px;
+    background: white;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto;
+    font-size: 2.5rem;
+    color: #6366f1;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+    position: relative;
+    z-index: 1;
+}
+
+.availability-badge {
+    position: absolute;
+    top: 1rem;
+    right: 1rem;
+    background: white;
+    color: #10b981;
+    padding: 0.35rem 0.85rem;
+    border-radius: 20px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    position: relative;
+    z-index: 1;
+}
+
+.availability-badge i {
+    font-size: 0.5rem;
+    animation: pulse-dot 2s infinite;
+}
+
+@keyframes pulse-dot {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.4; }
+}
+
+.counselor-card-body {
+    padding: 1.5rem;
+    flex: 1;
+}
+
+.counselor-name {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: #0f172a;
+    margin-bottom: 0.25rem;
+}
+
+.counselor-specialization {
+    display: inline-block;
+    background: linear-gradient(135deg, rgba(99, 102, 241, 0.1), rgba(139, 92, 246, 0.1));
+    color: #6366f1;
+    padding: 0.3rem 0.85rem;
+    border-radius: 20px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    margin-bottom: 0.75rem;
+}
+
+.counselor-bio {
+    color: #64748b;
+    font-size: 0.875rem;
+    line-height: 1.6;
+    margin-bottom: 1rem;
+}
+
+.counselor-availability {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.8rem;
+    color: #94a3b8;
+    background: #f8fafc;
+    padding: 0.75rem;
+    border-radius: 12px;
+}
+
+.counselor-card-footer {
+    padding: 1rem 1.5rem 1.5rem;
+    background: white;
+}
+
+.btn-gradient {
+    background: linear-gradient(135deg, #6366f1, #8b5cf6);
+    border: none;
+    color: white;
+    font-weight: 600;
+    padding: 0.875rem 1.5rem;
+    border-radius: 14px;
+    transition: all 0.3s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    text-decoration: none;
+}
+
+.btn-gradient:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 30px rgba(99, 102, 241, 0.4);
+    color: white;
+}
+</style>
+{% endblock %}
